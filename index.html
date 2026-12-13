@@ -1,996 +1,656 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>구인공고 검색</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR 인사관리시스템</title>
   <style>
+    :root{
+      --nav:#0b2f68;
+      --nav-deep:#092653;
+      --nav-mid:#174d9f;
+      --primary:#2e6df6;
+      --primary-soft:#eaf2ff;
+      --text:#17223b;
+      --muted:#6f7f9d;
+      --bg:#f5f8fd;
+      --card:#ffffff;
+      --line:#dfe7f2;
+      --shadow:0 10px 28px rgba(45,73,120,.09);
+      --radius:18px;
+      --sidebar:207px;
+    }
+
     *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",Arial,sans-serif;color:var(--text);background:var(--bg)}
+    body{overflow:hidden}
 
-    html{-webkit-text-size-adjust:100%}
-
-    body{
-      margin:0;
-      min-height:100vh;
-      min-height:100dvh;
-      background:#f4f6f8;
-      color:#1f2937;
-      font-family:"Malgun Gothic","Noto Sans KR",Arial,sans-serif;
-      font-size:13px;
-    }
-
-    .wrap{
-      width:100%;
-      max-width:760px;
-      margin:0 auto;
-      padding:10px;
-      padding-left:max(10px, env(safe-area-inset-left));
-      padding-right:max(10px, env(safe-area-inset-right));
-      padding-top:max(10px, env(safe-area-inset-top));
-      padding-bottom:max(10px, env(safe-area-inset-bottom));
-    }
-
-    .card{
-      background:#fff;
-      border:1px solid #d9dee5;
-      border-radius:10px;
-      padding:12px;
-      box-shadow:0 2px 8px rgba(15,23,42,.035);
-    }
-
-    h1{
-      margin:0;
-      font-size:18px;
-      line-height:1.3;
-      letter-spacing:-.3px;
-    }
-
-    .head{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      margin-bottom:12px;
-    }
-
-    .title-row{
-      min-width:0;
-      display:flex;
-      align-items:center;
-      gap:10px;
-      flex:1;
-    }
-
-    .title-row h1{
-      flex:none;
-    }
-
-    .search-warning{
-      margin:-2px 0 12px;
-      padding:7px 9px;
-      border:1px solid #fecaca;
-      border-radius:7px;
-      background:#fff7f7;
-      color:#dc2626;
-      font-size:11.5px;
-      font-weight:800;
-      line-height:1.5;
-      letter-spacing:-.2px;
-      word-break:keep-all;
-    }
-
-    .search-warning .warning-title{
-      margin-bottom:2px;
-      font-weight:900;
-    }
-
-    .field-note{
-      font-size:11px;
-      font-weight:700;
-      color:#64748b;
-    }
-
-
-    .back{
-      flex:none;
-      min-width:58px;
-      min-height:40px;
-      padding:0 12px;
-      border:1px solid #bfc9d5;
-      border-radius:7px;
-      background:#fff;
-      color:#334155;
-      font-family:inherit;
-      font-size:13px;
-      font-weight:700;
-      cursor:pointer;
-      touch-action:manipulation;
-    }
-
-    .search-grid{
+    .app{
+      width:100vw;
+      height:100vh;
       display:grid;
-      grid-template-columns:1fr;
-      gap:10px;
-      align-items:end;
+      grid-template-columns:var(--sidebar) minmax(0,1fr);
+      background:
+        radial-gradient(circle at 86% 8%,rgba(98,147,255,.12),transparent 28%),
+        linear-gradient(180deg,#f8fbff 0%,#f3f7fc 100%);
+      min-width:1280px;
     }
 
-    .field{min-width:0}
-
-    .field > label{
-      display:block;
-      margin-bottom:6px;
-      font-size:14px;
-      line-height:1.25;
-      font-weight:800;
-      color:#344154;
-    }
-
-    .radio-box{
-      min-height:44px;
-      display:grid;
-      align-items:center;
-      gap:4px 10px;
-      padding:6px 9px;
-      border:1px solid #cbd5e1;
-      border-radius:7px;
-      background:#fffde8;
-    }
-
-    .period-box{grid-template-columns:repeat(3, auto); justify-content:start}
-    .career-box{grid-template-columns:repeat(2, minmax(0,1fr))}
-
-    .radio-option{
+    .sidebar{
+      position:relative;
       display:flex;
+      flex-direction:column;
+      min-height:0;
+      padding:20px 12px 14px;
+      color:#fff;
+      background:
+        radial-gradient(circle at 22% 14%,rgba(76,130,255,.16),transparent 24%),
+        linear-gradient(180deg,var(--nav) 0%,var(--nav-deep) 100%);
+      box-shadow:12px 0 28px rgba(22,54,102,.12);
+    }
+
+    .brand{padding:3px 14px 12px;border-bottom:1px solid rgba(255,255,255,.10)}
+    .brand .hr{font-size:28px;line-height:1;font-weight:900;letter-spacing:-1px}
+    .brand .name{margin-top:5px;font-size:20px;font-weight:900;letter-spacing:-1.1px}
+    .brand .sub{margin-top:5px;color:#b9cae7;font-size:12px;font-weight:650}
+
+    .nav{margin-top:10px;display:grid;gap:2px;overflow:hidden;padding-right:2px}
+    .nav::-webkit-scrollbar{width:4px}.nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px}
+    .nav-item{
+      min-height:32px;
+      display:grid;
+      grid-template-columns:30px minmax(0,1fr) 14px;
       align-items:center;
-      gap:6px;
-      min-height:30px;
-      margin:0;
-      font-size:13px;
-      font-weight:700;
-      color:#334155;
-      cursor:pointer;
-      touch-action:manipulation;
-      white-space:nowrap;
-    }
-
-    .radio-option input{
-      width:17px;
-      height:17px;
-      margin:0;
-      accent-color:#1f2937;
-      cursor:pointer;
-      flex:none;
-    }
-
-    .company-input{
-      width:100%;
-      min-height:44px;
-      border:1px solid #cbd5e1;
-      border-radius:7px;
+      gap:4px;
       padding:0 10px;
-      background:#fffde8;
-      color:#1f2937;
-      font-family:inherit;
-      font-size:14px;
-      outline:none;
-    }
-
-    .company-input:focus{border-color:#64748b}
-    .company-input::placeholder{color:#94a3b8}
-
-    .combo{
-      position:relative;
-      width:100%;
-    }
-
-    .combo-button{
-      position:relative;
-      width:100%;
-      min-height:44px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      padding:0 82px 0 10px;
-      border:1px solid #cbd5e1;
-      border-radius:7px;
-      background:#fffde8;
-      color:#1f2937;
-      font-family:inherit;
-      font-size:14px;
+      border-radius:9px;
+      color:#dbe7f8;
+      font-size:12.5px;
+      font-weight:800;
+      letter-spacing:-.2px;
+      user-select:none;
+      text-decoration:none;
       cursor:pointer;
+      border:0;
+      background:transparent;
+      font-family:inherit;
       text-align:left;
-      touch-action:manipulation;
+      transition:background .16s ease,transform .16s ease,color .16s ease;
     }
-
-    .combo-button:focus{
-      outline:none;
-      border-color:#64748b;
+    .nav-item:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(2px)}
+    .nav-item.active{
+      color:#fff;
+      background:linear-gradient(135deg,#3778ff,#2462ee);
+      box-shadow:0 8px 18px rgba(34,93,238,.34),inset 0 0 0 1px rgba(255,255,255,.16);
     }
-
-    .combo-clear{
-      position:absolute;
-      right:42px;
-      top:50%;
-      transform:translateY(-50%);
-      width:22px;
-      height:22px;
+    .nav-icon{font-size:17px;text-align:center;opacity:.95}
+    .arrow{font-size:11px;color:#a9bfdf;text-align:right}
+    .nav-item.active .arrow{color:#fff}
+    .nav-group{display:grid;gap:2px}
+    .nav-submenu{display:grid;grid-template-rows:0fr;gap:0;margin:0 0 0 34px;padding:0 0 0 10px;border-left:1px solid transparent;opacity:0;overflow:hidden;transition:grid-template-rows .2s ease,opacity .18s ease,padding .2s ease,border-color .2s ease,margin .2s ease}
+    .nav-submenu>.submenu-inner{min-height:0;display:grid;gap:2px;overflow:hidden}
+    .nav-group.open>.nav-submenu{grid-template-rows:1fr;gap:2px;margin:0 0 3px 34px;padding:1px 0 3px 10px;border-left-color:rgba(255,255,255,.16);opacity:1}
+    .nav-group.open>.nav-item .arrow{transform:rotate(180deg)}
+    .arrow{transition:transform .18s ease}
+    .nav-subitem{
+      min-height:22px;
       display:flex;
       align-items:center;
-      justify-content:center;
-      border:1px solid #fecaca;
-      border-radius:50%;
-      background:#fff1f2;
-      color:#dc2626;
-      font-size:14px;
-      font-weight:900;
-      line-height:1;
-      cursor:pointer;
-      z-index:2;
-      touch-action:manipulation;
-    }
-
-    .combo-clear:hover{
-      background:#fee2e2;
-      border-color:#fca5a5;
-    }
-    .combo-clear[hidden]{display:none}
-
-    .combo-empty .combo-label{
-      color:#94a3b8;
-      font-weight:400;
-    }
-
-    .combo-arrow{
-      position:absolute;
-      right:10px;
-      top:50%;
-      transform:translateY(-50%);
-      color:#2563eb;
-      font-size:15px;
-      font-weight:900;
-      line-height:1;
-      pointer-events:none;
-    }
-
-    .combo-menu{
-      position:absolute;
-      top:47px;
-      left:0;
-      right:0;
-      z-index:50;
-      display:none;
-      background:#fff;
-      border:1px solid #cbd5e1;
+      gap:8px;
+      padding:0 7px;
       border-radius:7px;
-      box-shadow:0 8px 22px rgba(15,23,42,.13);
+      color:#b9cae7;
+      font-size:10.5px;
+      font-weight:700;
+      letter-spacing:-.15px;
+      user-select:none;
+      text-decoration:none;
+      cursor:pointer;
+      border:0;
+      background:transparent;
+      font-family:inherit;
+      text-align:left;
+      transition:background .15s ease,color .15s ease,transform .15s ease;
+    }
+    .nav-subitem:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(2px)}
+    .nav-subitem:before{content:"·";color:#77a6f7;font-size:16px;line-height:1}
+
+    .sidebar-bottom{margin-top:auto;padding:12px 2px 0;border-top:1px solid rgba(255,255,255,.08)}
+    .user-card{padding:11px 12px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+    .user-row{display:flex;align-items:center;gap:10px}
+    .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#7eb0ff,#3f75ff);font-size:18px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+    .user-text strong{display:block;font-size:13px}.user-text span{display:block;margin-top:2px;color:#b7c8e4;font-size:10.5px}
+    .logout{margin-top:10px;height:38px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);font-size:12px;font-weight:850;color:#e8f0ff}
+
+    .main{
+      min-width:0;
+      min-height:0;
+      height:100vh;
+      padding:14px;
+      display:grid;
+      grid-template-rows:70px minmax(0,1fr);
+      gap:12px;
       overflow:hidden;
     }
 
-    .combo.open .combo-menu{display:block}
-
-    .combo-option{
-      width:100%;
-      min-height:42px;
-      padding:0 10px;
-      border:0;
-      border-bottom:1px solid #edf0f3;
-      background:#fff;
-      color:#1f2937;
-      font-family:inherit;
-      font-size:14px;
-      text-align:left;
-      cursor:pointer;
-      touch-action:manipulation;
-    }
-
-    .combo-option:hover{background:#f5f7fa}
-
-    .combo-input-wrap{
-      padding:8px;
-      background:#f8fafc;
-    }
-
-    .combo-input{
-      width:100%;
-      min-height:40px;
-      border:1px solid #bfc9d5;
-      border-radius:6px;
-      padding:0 9px;
-      background:#fff;
-      color:#1f2937;
-      font-family:inherit;
-      font-size:14px;
-      outline:none;
-    }
-
-    .combo-input:focus{border-color:#64748b}
-
-    .buttons{
-      grid-column:1 / -1;
+    .topbar{
       display:grid;
-      grid-template-columns:.72fr 1fr 1.12fr;
-      gap:6px;
-      margin-top:2px;
-    }
-
-    button.primary,
-    button.secondary,
-    button.ai{
+      grid-template-columns:minmax(0,calc((100vw - 270px) * 0.4097561)) minmax(0,1fr);
+      gap:12px;
       min-width:0;
-      min-height:44px;
-      padding:0 7px;
-      border-radius:7px;
-      font-family:inherit;
-      font-size:13px;
-      font-weight:800;
-      cursor:pointer;
-      white-space:nowrap;
-      touch-action:manipulation;
     }
 
-    button.primary{
-      border:1px solid #1f2937;
-      background:#1f2937;
-      color:#fff;
+    .hero,.weather,.card{
+      background:rgba(255,255,255,.94);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
     }
 
-    button.ai{
-      border:1px solid #2563eb;
-      background:#2563eb;
-      color:#fff;
+    .hero{display:grid;grid-template-columns:118px minmax(0,1fr);overflow:hidden}
+    .hero-visual{
+      position:relative;
+      background:
+        linear-gradient(180deg,rgba(84,140,255,.18),rgba(84,140,255,.03)),
+        linear-gradient(135deg,#cfe0ff,#f0f5ff);
+    }
+    .hero-visual:before,.hero-visual:after{content:"";position:absolute;bottom:0;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#9ab6e8,#6f93cf);opacity:.72}
+    .hero-visual:before{left:28px;width:52px;height:62px;box-shadow:16px -8px 0 -6px #bdd0f2,32px 0 0 -8px #b7caec}
+    .hero-visual:after{left:96px;width:44px;height:74px;box-shadow:15px 10px 0 -5px #bdd0f2}
+    .hero-copy{display:flex;flex-direction:column;justify-content:center;padding:0 18px;min-width:0}
+    .hero-copy h1{margin:0;font-size:20px;line-height:1.15;letter-spacing:-.85px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hero-copy p{margin:5px 0 0;color:#5f7190;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .weather{display:grid;grid-template-columns:62px repeat(6,minmax(82px,1fr));align-items:center;padding:5px 8px;overflow:hidden;cursor:pointer;transition:box-shadow .18s ease,transform .18s ease,border-color .18s ease}
+    .weather:hover{transform:translateY(-1px);border-color:#bfd1ef;box-shadow:0 12px 30px rgba(45,73,120,.13)}
+    .weather.loading{opacity:.72;pointer-events:none}
+    .live{height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid #e7edf5;color:#1f6dbf;font-size:10.5px;font-weight:900}
+    .live i{width:10px;height:10px;border-radius:50%;background:#15c3a0;box-shadow:0 0 0 6px rgba(21,195,160,.10)}
+    .weather-item{min-width:0;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid #e7edf5;padding:0 5px;text-align:center}
+    .weather-item:last-child{border-right:0}
+    .weather-item small{font-size:10px;color:#8492aa;font-weight:800}.weather-item strong{margin-top:6px;font-size:13px;color:#1d2b45;white-space:nowrap}.weather-icon{font-size:23px}
+
+    .workspace{min-height:0;display:grid;grid-template-columns:minmax(0,calc((100vw - 270px) * 0.4097561)) minmax(0,1fr);gap:12px}
+    .column{min-width:0;min-height:0;display:grid;gap:12px}
+    .column.left{grid-template-rows:194px minmax(0,1fr)}
+    .column.right{grid-template-rows:minmax(0,1.18fr) minmax(0,.82fr)}
+
+    .card{min-width:0;min-height:0;overflow:hidden}
+    .card-header{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #edf1f6}
+    .title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+    .accent{width:4px;height:24px;border-radius:99px;background:linear-gradient(180deg,#2d7aff,#1859e2);box-shadow:0 0 0 4px rgba(46,109,246,.07)}
+    .card-title{font-size:18px;font-weight:900;letter-spacing:-.5px;white-space:nowrap}
+    .header-links{display:flex;gap:16px;color:#71809a;font-size:10.5px;font-weight:750;white-space:nowrap}
+
+    .quick-body{height:calc(100% - 48px);padding:8px 10px}
+    .quick-grid{height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+    .quick-card{display:grid;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;gap:8px;padding:0 11px;border:1px solid #e3eaf4;border-radius:15px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:0 6px 14px rgba(48,78,126,.06)}
+    .quick-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:900}
+    .blue{background:#e9f1ff;color:#2e6df6}.gold{background:#fff4d8;color:#eca700}.pink{background:#ffe7ef;color:#ed3c75}.green{background:#e6f8ec;color:#18a65a}.violet{background:#f1e8ff;color:#7c3aed}.teal{background:#e5f8f7;color:#16a7a2}
+    .quick-text strong{display:block;font-size:13px;letter-spacing:-.4px}.quick-text span{display:block;margin-top:3px;color:#7d8ba4;font-size:9.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chev{color:#6f8ec7;font-size:24px;font-weight:300;text-align:right}
+
+    .placeholder{height:calc(100% - 48px);padding:12px}
+    .office-frame-wrap{height:calc(100% - 48px);padding:10px;background:#f8fbff}
+    .office-frame{display:block;width:100%;height:100%;border:1px solid #dbe5f2;border-radius:14px;background:#f3f3f1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+    .placeholder-box{height:100%;border:1px solid #dfe8f4;border-radius:14px;background:linear-gradient(180deg,#fcfdff,#f8fbff);display:flex;align-items:center;justify-content:center;text-align:center;padding:28px}
+    .placeholder-content{max-width:560px;color:#6b7d9d}.placeholder-icon{font-size:56px;line-height:1;color:#a9b9d5}.placeholder-content h3{margin:18px 0 6px;font-size:17px;color:#33466a}.placeholder-content p{margin:0;font-size:12px;line-height:1.7;font-weight:650}
+
+    .bottom-row{min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .mini .card-header{height:50px}.mini .placeholder{height:calc(100% - 50px);padding:10px}.mini .placeholder-icon{font-size:42px}.mini .placeholder-content h3{font-size:14px;margin-top:12px}.mini .placeholder-content p{font-size:10.5px;line-height:1.65}
+
+    @media(max-width:1500px){
+      :root{--sidebar:189px}
+      .brand .hr{font-size:28px}.brand .name{font-size:20px}
+      .topbar{grid-template-columns:minmax(0,calc((100vw - 250px) * 0.4097561)) minmax(0,1fr)}
+      .workspace{grid-template-columns:minmax(0,calc((100vw - 250px) * 0.4097561)) minmax(0,1fr)}
+      .hero{grid-template-columns:155px minmax(0,1fr)}
+      .quick-card{padding:0 10px;grid-template-columns:50px minmax(0,1fr) 14px}.quick-icon{width:46px;height:46px;font-size:21px}.quick-text strong{font-size:13px}.quick-text span{font-size:9.5px}
+      .card-title{font-size:16px}.nav-item{font-size:13px}
     }
 
-    button.secondary{
-      border:1px solid #bfc9d5;
-      background:#fff;
-      color:#334155;
+    @media(max-height:820px){
+      .main{padding:10px;grid-template-rows:64px minmax(0,1fr);gap:10px}.topbar{gap:10px}.hero,.weather,.card{border-radius:14px}
+      .hero-copy h1{font-size:19px}.hero-copy p{font-size:11px}.hero{grid-template-columns:108px minmax(0,1fr)}
+      .weather{padding:4px 7px}.weather-item,.live{height:44px}.weather-item small{font-size:9px}.weather-item strong{font-size:11.5px}.weather-icon{font-size:20px}
+      .workspace,.column,.bottom-row{gap:10px}.column.left{grid-template-rows:172px minmax(0,1fr)}
+      .card-header{height:44px;padding:0 14px}.card-title{font-size:15px}.accent{height:20px}.quick-body{height:calc(100% - 44px);padding:6px 8px}.quick-grid{gap:6px}.quick-icon{width:34px;height:34px;font-size:16px}.quick-card{grid-template-columns:36px minmax(0,1fr) 12px}.placeholder{height:calc(100% - 44px);padding:9px}.office-frame-wrap{height:calc(100% - 44px);padding:8px}.mini .card-header{height:44px}.mini .placeholder{height:calc(100% - 44px)}
+      .sidebar{padding-top:14px}.brand{padding-bottom:12px}.nav-item{min-height:39px}.sidebar-bottom{padding-top:8px}.user-card{padding:8px 10px}.logout{height:32px}
     }
 
-    /* 스마트폰: 한 열, 검색기간 3개를 한 줄에 배치 */
-    @media (max-width:599px){
-      .wrap{max-width:100%; padding:8px}
-      .card{padding:11px}
-      .search-grid{grid-template-columns:1fr; gap:9px}
-      .period-box{
-        grid-template-columns:repeat(3, minmax(0,1fr));
-        justify-content:stretch;
-        gap:4px 6px;
-      }
-      .buttons{grid-column:auto}
-    }
+    /* AI HR 안내센터 */
+    .ai-center{height:calc(100% - 48px);padding:10px;background:#f8fbff;display:grid;grid-template-rows:58px minmax(0,1fr) 54px;gap:8px}
+    .ai-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+    .ai-stat{border:1px solid #dfe8f4;border-radius:12px;background:#fff;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;box-shadow:0 4px 10px rgba(48,78,126,.05)}
+    .ai-stat span{font-size:9.5px;color:#7787a1;font-weight:800;white-space:nowrap}.ai-stat strong{font-size:18px;color:#18365f}.ai-stat.ok strong{color:#14a05a}.ai-stat.warn strong{color:#e9a400}.ai-stat.danger strong{color:#df3e4f}.ai-stat.info strong{color:#2e6df6}
+    .ai-main{min-height:0;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:8px}
+    .ai-panel{min-height:0;border:1px solid #dfe8f4;border-radius:13px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+    .ai-panel-head{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid #edf2f7;font-size:11px;font-weight:900;color:#274267}
+    .ai-panel-head small{font-size:9px;color:#8795aa}
+    .ai-list{padding:4px 8px;display:grid;gap:2px;min-height:0;overflow:hidden}
+    .ai-row{min-height:29px;display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:7px;border-bottom:1px solid #f0f3f7;font-size:10px;font-weight:800;color:#33445f}
+    .ai-row:last-child{border-bottom:0}.dot{width:8px;height:8px;border-radius:50%}.dot.red{background:#e44a59}.dot.yellow{background:#f3b11b}.dot.green{background:#24ad67}.dot.blue{background:#3a7bf5}
+    .badge{min-width:34px;text-align:center;padding:3px 6px;border-radius:999px;font-size:9px;font-weight:900}.badge.red{background:#ffe8eb;color:#d63749}.badge.yellow{background:#fff4d5;color:#c98900}.badge.green{background:#e8f7ee;color:#159353}.badge.blue{background:#eaf2ff;color:#2d67dc}
+    .ai-right{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 104px;gap:8px}
+    .assistant-box{border:1px solid #dfe8f4;border-radius:13px;background:linear-gradient(135deg,#edf5ff,#ffffff);padding:8px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;overflow:hidden}
+    .assistant-avatar{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#dceaff,#bcd3ff);box-shadow:inset 0 0 0 1px #a9c4f2}
+    .assistant-copy strong{display:block;font-size:11px;color:#173a69}.assistant-copy p{margin:4px 0 0;font-size:9.5px;line-height:1.45;color:#667895;font-weight:700}
+    .mini-office{height:104px;border:1px solid #dbe5f2;border-radius:13px;background:#f3f3f1;overflow:hidden}.mini-office iframe{display:block;width:100%;height:100%;border:0;background:#f3f3f1}
+    .ai-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+    .ai-action{border:1px solid #dbe5f1;border-radius:10px;background:#fff;padding:5px 6px;font-family:inherit;font-size:9px;font-weight:850;color:#31517e;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.15s}
+    .ai-action:hover{background:#edf4ff;border-color:#b9cef0;transform:translateY(-1px)}
 
-    /* 매우 좁은 스마트폰 / 폴드 커버 */
-    @media (max-width:340px){
-      .period-box{grid-template-columns:1fr 1fr}
-      .buttons{grid-template-columns:.72fr 1fr}
-      .buttons .ai{grid-column:1 / -1}
-      .radio-option{font-size:12px}
-    }
-
-    /* 폴드 펼침 / 소형 태블릿 */
-    @media (min-width:600px) and (max-width:899px){
-      .wrap{max-width:680px}
-      .search-grid{grid-template-columns:1fr 1fr}
-      .buttons{grid-column:1 / -1}
-    }
-
-    /* 태블릿·PC */
-    @media (min-width:900px){
-      .wrap{max-width:760px}
-      .search-grid{grid-template-columns:1.15fr 1fr 1fr}
-      .buttons{
-        grid-column:1 / -1;
-        grid-template-columns:90px 1fr 1fr;
-      }
+    @media(max-height:820px){
+      .ai-center{height:calc(100% - 44px);padding:7px;grid-template-rows:52px minmax(0,1fr) 48px;gap:6px}.ai-summary{gap:5px}.ai-stat{padding:5px 7px}.ai-stat strong{font-size:16px}.ai-main{gap:6px}.ai-panel-head{height:30px}.ai-row{min-height:25px;font-size:9.5px}.ai-right{grid-template-rows:minmax(0,1fr) 86px;gap:6px}.assistant-box{grid-template-columns:58px minmax(0,1fr);padding:6px}.assistant-avatar{width:50px;height:50px;font-size:28px}.mini-office{height:86px}.ai-actions{gap:4px}.ai-action{font-size:8.5px;padding:4px 5px}
     }
   
-    @media (max-width:560px){
-      .head{
-        align-items:flex-start;
-      }
-      .title-row{
-        display:block;
-      }
-      .search-warning{
-        margin-top:-2px;
-        font-size:11.2px;
-        line-height:1.5;
-      }
-    }
-
+    .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 8px}
+    .kpi-box{border:1px solid #dbe4ee;border-radius:10px;padding:9px 10px;background:#fff;min-width:0}
+    .kpi-box span{display:block;font-size:11px;color:#66788a;margin-bottom:3px}.kpi-box strong{font-size:20px;color:#163f6c}.kpi-box small{font-size:10px;color:#8a97a6}
+    .task-list,.notice-list,.memo-list{padding:6px 12px 10px;display:grid;gap:6px}.task-item,.notice-item,.memo-item{display:grid;align-items:center;gap:8px;border:1px solid #e3e9f0;border-radius:8px;background:#fff;padding:7px 9px;font-size:11px}.task-item{grid-template-columns:50px 1fr 72px 58px}.notice-item{grid-template-columns:46px 1fr 52px}.memo-item{grid-template-columns:18px 1fr}.tag{display:inline-grid;place-items:center;height:22px;padding:0 7px;border-radius:999px;font-weight:700;font-size:10px}.tag.red{background:#feecec;color:#c23b3b}.tag.yellow{background:#fff4d6;color:#9a6900}.tag.blue{background:#eaf2ff;color:#2a64b8}.tag.green{background:#e8f7ef;color:#2d7d4f}.tag.gray{background:#eef1f4;color:#5b6773}
+    .ops-grid{padding:10px 12px;display:grid;grid-template-columns:1.05fr .95fr;gap:10px;min-height:0}.ops-panel{border:1px solid #dfe7ef;border-radius:10px;background:#fff;padding:10px;min-height:0}.ops-title{font-weight:800;font-size:12px;color:#193f69;margin-bottom:7px}.ops-bars{display:grid;gap:7px}.ops-bar{display:grid;grid-template-columns:64px 1fr 42px;gap:7px;align-items:center;font-size:10px}.bar-track{height:8px;border-radius:999px;background:#edf1f5;overflow:hidden}.bar-fill{height:100%;background:#4f87c7}.status-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.status-box{border-radius:8px;background:#f6f9fc;padding:8px}.status-box span{display:block;font-size:10px;color:#66788a}.status-box strong{font-size:16px;color:#173f6b}.ops-alerts{display:grid;gap:6px;margin-top:8px}.ops-alert{display:flex;justify-content:space-between;gap:8px;font-size:10px;padding:6px 7px;border-radius:7px;background:#f8fafc}
+    .mini .card-header{min-height:42px}.mini .notice-list,.mini .memo-list{overflow:hidden}.mini .notice-item,.mini .memo-item{padding:6px 8px}
 </style>
 </head>
-
 <body>
-  <main class="wrap">
-    <section class="card">
-      <div class="head">
-        <div class="title-row">
-          <h1>구인공고 검색</h1>
-        </div>
-        <button class="back" type="button" onclick="window.close()">닫기</button>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="hr">HR</div>
+        <div class="name">인사관리시스템</div>
+        <div class="sub">사람이 만드는 더 큰 가치</div>
       </div>
 
-      <div class="search-warning">
-        <div class="warning-title">[주의사항]</div>
-        <div>AI로 간단하게 기업체 구인 광고를 검색만하는 도구입니다. 검색은 구글검색 및 구글 AI 조사입니다. 검색이 안되는 기업체도 있으니 참고용으로 사용하세요. 오류가 있을 수 있습니다. 반드시 구인 전문 사이트에서 확인해야 합니다. 제작자는 조회 결과에 대한 책임을 지지 않습니다.</div>
-      </div>
+      <nav class="nav" aria-label="주요 메뉴">
+        <div class="nav-group">
+          <button class="nav-item nav-toggle active" type="button" aria-expanded="false"><span class="nav-icon">▤</span><span>인사정보</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="인사정보 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">개인정보(이력)</a>
+            <a class="nav-subitem" href="#" onclick="return false">직원정보</a>
+            <a class="nav-subitem" href="#" onclick="return false">제증명</a>
+            <a class="nav-subitem" href="#" onclick="return false">인사발령 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">근로계약 관리</a>
+          </div></div>
+        </div>
 
-      <div class="search-grid">
-        <!-- 검색기간 -->
-        <div class="field">
-          <label>검색기간</label>
-          <div class="radio-box period-box">
-            <label class="radio-option">
-              <input type="radio" name="period" value="2w" checked>
-              <span>2주 이내</span>
-            </label>
-            <label class="radio-option">
-              <input type="radio" name="period" value="1w">
-              <span>1주일 이내</span>
-            </label>
-            <label class="radio-option">
-              <input type="radio" name="period" value="today">
-              <span>당일</span>
-            </label>
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">◷</span><span>근태관리</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="근태관리 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">출퇴근 QR 인증</a>
+            <a class="nav-subitem" href="#" onclick="return false">출퇴근 기록 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">출퇴근 기록 수정 신청·승인</a>
+            <a class="nav-subitem" href="#" onclick="return false">근무 스케줄 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">연차·휴가관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">연차·휴가 신청 및 승인</a>
+            <a class="nav-subitem" href="#" onclick="return false">초과근무 신청 및 승인</a>
+            <a class="nav-subitem" href="#" onclick="return false">외근·출장 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">근태 마감 관리</a>
+          </div></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">▦</span><span>업무·조직관리</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="업무·조직관리 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">업무관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">조직도</a>
+            <a class="nav-subitem" href="#" onclick="return false">업무 배정 및 진행 현황</a>
+            <a class="nav-subitem" href="#" onclick="return false">인사평가 관리</a>
+          </div></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">₩</span><span>급여관리</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="급여관리 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">급여관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">급여명세서 조회</a>
+            <a class="nav-subitem" href="#" onclick="return false">근태·급여 연계</a>
+          </div></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">⇄</span><span>퇴직관리</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="퇴직관리 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">퇴직현황</a>
+            <a class="nav-subitem" href="#" onclick="return false">퇴직금 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">퇴직 업무 인수인계</a>
+          </div></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">◇</span><span>고객사/협력사</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="고객사/협력사 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">고객사 정보</a>
+            <a class="nav-subitem" href="#" onclick="return false">협력사 정보</a>
+          </div></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">▣</span><span>구매관리</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="구매관리 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">구매관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">구매물품 사용</a>
+            <a class="nav-subitem" href="#" onclick="return false">구매물품 재고</a>
+          </div></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">◎</span><span>직무·기술관리</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="직무·기술관리 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">보유 기술 및 자격증 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">설비별 작업 가능 인원 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">직무별 숙련도 관리(Skill Matrix)</a>
+            <a class="nav-subitem" href="#" onclick="return false">교육훈련 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">안전교육 및 법정교육 이력 관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">MES 작업일보·근태 연계</a>
+          </div></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">◈</span><span>커뮤니케이션</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="커뮤니케이션 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">공지사항</a>
+            <a class="nav-subitem" href="#" onclick="return false">사내 게시판</a>
+            <a class="nav-subitem" href="#" onclick="return false">설문조사</a>
+            <a class="nav-subitem" href="#" onclick="return false">전자결재</a>
+          </div></div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item nav-toggle" type="button" aria-expanded="false"><span class="nav-icon">⚙</span><span>시스템관리</span><span class="arrow">⌄</span></button>
+          <div class="nav-submenu" aria-label="시스템관리 하위 메뉴"><div class="submenu-inner">
+            <a class="nav-subitem" href="#" onclick="return false">사용자 및 권한관리</a>
+            <a class="nav-subitem" href="#" onclick="return false">작업장·GPS 등록</a>
+            <a class="nav-subitem" href="#" onclick="return false">작업장 QR코드 발행</a>
+            <a class="nav-subitem" href="#" onclick="return false">시스템 접속 이력</a>
+            <a class="nav-subitem" href="#" onclick="return false">데이터 변경 이력</a>
+          </div></div>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-card">
+          <div class="user-row">
+            <div class="avatar">●</div>
+            <div class="user-text"><strong>관리자</strong><span>Administrator</span></div>
           </div>
-        </div>
-
-        <!-- 신입/경력: 기본값은 신입, 사용자가 경력으로 변경 가능 -->
-        <div class="field">
-          <label>경력구분</label>
-          <div class="radio-box career-box">
-            <label class="radio-option">
-              <input type="radio" name="careerType" value="신입" checked>
-              <span>신입</span>
-            </label>
-            <label class="radio-option">
-              <input type="radio" name="careerType" value="경력">
-              <span>경력</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- 업체명: 선택 입력 -->
-        <div class="field">
-          <label for="companyName">업체명 <span class="field-note">(선택사항이며, 업종 자동 X)</span></label>
-          <input
-            id="companyName"
-            class="company-input"
-            type="text"
-            placeholder="예: 한화에어로스페이스">
-        </div>
-
-        <!-- 업종 -->
-        <div class="field">
-          <label>업종</label>
-          <div class="combo" id="industryCombo" data-value="제조업">
-            <button type="button" class="combo-button">
-              <span class="combo-label">제조업</span>
-              <span class="combo-clear" title="삭제">×</span>
-              <span class="combo-arrow">▼</span>
-            </button>
-            <div class="combo-menu">
-              <button type="button" class="combo-option" data-value="제조업">제조업</button>
-              <div class="combo-input-wrap">
-                <input type="text" class="combo-input" placeholder="직접 입력">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 지역 -->
-        <div class="field">
-          <label>지역 <span class="field-note">(구체적일수록 검색 정확도 향상)</span></label>
-          <div class="combo" id="regionCombo" data-value="경남">
-            <button type="button" class="combo-button">
-              <span class="combo-label">경남</span>
-              <span class="combo-clear" title="삭제">×</span>
-              <span class="combo-arrow">▼</span>
-            </button>
-            <div class="combo-menu">
-              <button type="button" class="combo-option" data-value="경남">경남</button>
-              <button type="button" class="combo-option" data-value="경기">경기</button>
-              <button type="button" class="combo-option" data-value="거제">거제</button>
-              <button type="button" class="combo-option" data-value="김해">김해</button>
-              <button type="button" class="combo-option" data-value="부산">부산</button>
-              <button type="button" class="combo-option" data-value="사천">사천</button>
-              <button type="button" class="combo-option" data-value="울산">울산</button>
-              <button type="button" class="combo-option" data-value="진주">진주</button>
-              <button type="button" class="combo-option" data-value="창원">창원</button>
-              <button type="button" class="combo-option" data-value="포항">포항</button>
-              <button type="button" class="combo-option" data-value="함안">함안</button>
-              <div class="combo-input-wrap">
-                <input type="text" class="combo-input" placeholder="직접 입력 (예: 양산)">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 직무·자격 -->
-        <div class="field">
-          <label>직무·자격 키워드</label>
-          <div class="combo" id="keywordCombo" data-value="반도체, PLC">
-            <button type="button" class="combo-button">
-              <span class="combo-label">반도체, PLC</span>
-              <span class="combo-clear" title="삭제">×</span>
-              <span class="combo-arrow">▼</span>
-            </button>
-            <div class="combo-menu">
-              <button type="button" class="combo-option" data-value="반도체, PLC">반도체, PLC</button>
-              <button type="button" class="combo-option" data-value="전기, PLC">전기, PLC</button>
-              <div class="combo-input-wrap">
-                <input type="text" class="combo-input" placeholder="직접 입력">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="buttons">
-          <button class="secondary" type="button" id="resetBtn">초기화</button>
-          <button class="primary" type="button" id="searchBtn">Google 검색</button>
-          <button class="ai" type="button" id="aiSearchBtn">Google AI 조사</button>
+          <div class="logout">↻&nbsp;&nbsp;로그아웃</div>
         </div>
       </div>
-    </section>
-  </main>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <section class="hero">
+          <div class="hero-visual"></div>
+          <div class="hero-copy">
+            <h1>임직원의 행복이 회사의 미래입니다.</h1>
+            <p>사람을 존중하는 인사관리, 함께 성장하는 조직문화</p>
+          </div>
+        </section>
+
+        <section class="weather" id="weatherPanel" role="button" tabindex="0" aria-label="날씨 정보 - 클릭하여 현재 날씨 새로고침" title="클릭하면 현재 위치의 날씨를 새로고침합니다.">
+          <div class="live"><i></i><span id="weatherLive">LIVE</span></div>
+          <div class="weather-item"><small>오늘날짜</small><strong id="todayDate">-</strong></div>
+          <div class="weather-item"><small>지역/사업장</small><strong id="weatherLocation">본사</strong></div>
+          <div class="weather-item"><span class="weather-icon" id="weatherIcon">🌤️</span></div>
+          <div class="weather-item"><small>현재기온</small><strong id="currentTemp">--℃</strong></div>
+          <div class="weather-item"><small>최고 / 최저</small><strong id="highLowTemp">--℃ / --℃</strong></div>
+          <div class="weather-item"><small>강수확률 · 습도</small><strong id="rainHumidity">--% · --%</strong></div>
+        </section>
+      </header>
+
+      <section class="workspace">
+        <div class="column left">
+          <section class="card">
+            <div class="card-header">
+              <div class="title-wrap"><span class="accent"></span><div class="card-title">01. 인사 업무 Dashboard</div></div>
+              <div class="header-links"><span>주요 인사업무 바로가기</span><span>오늘 주요 현황</span></div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-box"><span>전체 직원</span><strong>28명</strong><small>재직 기준</small></div>
+              <div class="kpi-box"><span>오늘 출근</span><strong>23명</strong><small>정상출근</small></div>
+              <div class="kpi-box"><span>휴가</span><strong>3명</strong><small>연차·휴가</small></div>
+              <div class="kpi-box"><span>승인대기</span><strong>4건</strong><small>오늘 처리</small></div>
+            </div>
+            <div class="task-list">
+              <div class="task-item"><span class="tag red">긴급</span><span>근로계약 만료 예정</span><b>김민수</b><span>D-12</span></div>
+              <div class="task-item"><span class="tag yellow">확인</span><span>자격증 갱신 필요</span><b>박성호</b><span>D-28</span></div>
+              <div class="task-item"><span class="tag blue">승인</span><span>연차 신청</span><b>이지현</b><span>오늘</span></div>
+              <div class="task-item"><span class="tag blue">승인</span><span>초과근무 신청</span><b>정우진</b><span>오늘</span></div>
+              <div class="task-item"><span class="tag yellow">확인</span><span>근태 수정 요청</span><b>최민석</b><span>오늘</span></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div class="title-wrap"><span class="accent"></span><div class="card-title">03. AI HR 안내센터</div></div>
+              <div class="header-links"><span>API 없이 규칙 기반 자동 점검</span></div>
+            </div>
+            <div class="ai-center">
+              <div class="ai-summary">
+                <div class="ai-stat ok"><span>오늘 상태</span><strong>정상</strong></div>
+                <div class="ai-stat danger"><span>즉시 확인</span><strong>2건</strong></div>
+                <div class="ai-stat warn"><span>확인 필요</span><strong>5건</strong></div>
+                <div class="ai-stat info"><span>승인 대기</span><strong>3건</strong></div>
+              </div>
+
+              <div class="ai-main">
+                <div class="ai-panel">
+                  <div class="ai-panel-head"><span>오늘의 HR 업무</span><small>자동 집계</small></div>
+                  <div class="ai-list">
+                    <div class="ai-row"><span class="dot red"></span><span>근로계약 만료 30일 이내</span><span class="badge red">2명</span></div>
+                    <div class="ai-row"><span class="dot yellow"></span><span>연차·휴가 승인 대기</span><span class="badge yellow">2건</span></div>
+                    <div class="ai-row"><span class="dot yellow"></span><span>근태 수정 요청</span><span class="badge yellow">1건</span></div>
+                    <div class="ai-row"><span class="dot blue"></span><span>자격·면허 갱신 예정</span><span class="badge blue">1명</span></div>
+                    <div class="ai-row"><span class="dot green"></span><span>퇴직 정산 미완료</span><span class="badge green">0건</span></div>
+                  </div>
+                </div>
+
+                <div class="ai-right">
+                  <div class="assistant-box">
+                    <div class="assistant-avatar">🤖</div>
+                    <div class="assistant-copy">
+                      <strong>다온 Smart HR Assistant</strong>
+                      <p id="assistantMessage">오늘 확인할 HR 업무는 총 7건입니다. 계약만료 예정자와 승인대기 항목을 우선 확인하세요.</p>
+                    </div>
+                  </div>
+                  <div class="mini-office">
+                    <iframe src="ai_office_3d_oneteam.html" title="AI 비서 3D 사무실 미니뷰" loading="eager" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ai-actions" aria-label="AI HR 빠른 조회">
+                <button class="ai-action" type="button" data-message="이번 달 근태 이상자는 2명입니다. 근태관리 메뉴에서 상세내역을 확인할 수 있습니다.">근태 이상자</button>
+                <button class="ai-action" type="button" data-message="근로계약 만료 30일 이내 직원은 2명입니다. 인사정보 > 근로계약 관리에서 확인하세요.">계약만료</button>
+                <button class="ai-action" type="button" data-message="교육 미이수자는 3명입니다. 직무·기술관리 > 교육훈련 관리에서 확인하세요.">교육 미이수</button>
+                <button class="ai-action" type="button" data-message="퇴직 정산 미완료 건은 없습니다. 현재 정상 상태입니다.">퇴직 정산</button>
+                <button class="ai-action" type="button" data-message="전자결재 승인 대기 건은 3건입니다. 커뮤니케이션 > 전자결재에서 확인하세요.">결재 대기</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="column right">
+          <section class="card">
+            <div class="card-header">
+              <div class="title-wrap"><span class="accent"></span><div class="card-title">02. 인력운영 Dashboard</div></div>
+              <div class="header-links"><span>재직현황</span><span>근태현황</span><span>운영점검</span></div>
+            </div>
+            <div class="ops-grid">
+              <div class="ops-panel">
+                <div class="ops-title">고용형태 / 부서별 인원</div>
+                <div class="status-grid">
+                  <div class="status-box"><span>정규직</span><strong>20명</strong></div>
+                  <div class="status-box"><span>계약직</span><strong>6명</strong></div>
+                  <div class="status-box"><span>외국인</span><strong>2명</strong></div>
+                  <div class="status-box"><span>계약만료 30일 이내</span><strong>2명</strong></div>
+                </div>
+                <div class="ops-bars" style="margin-top:8px">
+                  <div class="ops-bar"><span>관리팀</span><div class="bar-track"><div class="bar-fill" style="width:29%"></div></div><b>4명</b></div>
+                  <div class="ops-bar"><span>생산팀</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><b>14명</b></div>
+                  <div class="ops-bar"><span>품질팀</span><div class="bar-track"><div class="bar-fill" style="width:36%"></div></div><b>5명</b></div>
+                  <div class="ops-bar"><span>기술팀</span><div class="bar-track"><div class="bar-fill" style="width:36%"></div></div><b>5명</b></div>
+                </div>
+              </div>
+              <div class="ops-panel">
+                <div class="ops-title">오늘의 근태 / 운영 점검</div>
+                <div class="status-grid">
+                  <div class="status-box"><span>정상출근</span><strong>23명</strong></div>
+                  <div class="status-box"><span>휴가</span><strong>3명</strong></div>
+                  <div class="status-box"><span>지각</span><strong>1명</strong></div>
+                  <div class="status-box"><span>외근</span><strong>1명</strong></div>
+                </div>
+                <div class="ops-alerts">
+                  <div class="ops-alert"><span>교육 미이수</span><b>3명</b></div>
+                  <div class="ops-alert"><span>자격 갱신 예정</span><b>1명</b></div>
+                  <div class="ops-alert"><span>인사발령 예정</span><b>2건</b></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="bottom-row">
+            <section class="card mini">
+              <div class="card-header">
+                <div class="title-wrap"><span class="accent"></span><div class="card-title">04. 공지사항 / 알림</div></div>
+                <div class="header-links"><span>전체보기 ›</span></div>
+              </div>
+              <div class="notice-list">
+                <div class="notice-item"><span class="tag red">중요</span><span>12월 급여자료 마감 안내</span><b>12/13</b></div>
+                <div class="notice-item"><span class="tag blue">교육</span><span>산업안전보건교육 실시 안내</span><b>12/12</b></div>
+                <div class="notice-item"><span class="tag green">인사</span><span>신규입사자 2명 안내</span><b>12/11</b></div>
+                <div class="notice-item"><span class="tag gray">시스템</span><span>HR 시스템 권한 변경 안내</span><b>12/10</b></div>
+                <div class="notice-item"><span class="tag yellow">일반</span><span>연말 연차사용 안내</span><b>12/09</b></div>
+              </div>
+            </section>
+
+            <section class="card mini">
+              <div class="card-header">
+                <div class="title-wrap"><span class="accent"></span><div class="card-title">05. 빠른 메모 / 업무 노트</div></div>
+                <div class="header-links"><span>전체보기 ›</span></div>
+              </div>
+              <div class="memo-list">
+                <div class="memo-item"><span>□</span><span>김민수 근로계약 갱신 여부 대표 확인</span></div>
+                <div class="memo-item"><span>□</span><span>12월 급여자료 18일까지 정리</span></div>
+                <div class="memo-item"><span>□</span><span>안전교육 미이수자 3명 일정 확인</span></div>
+                <div class="memo-item"><span>□</span><span>신규 직원 작업복 지급</span></div>
+                <div class="memo-item"><span>□</span><span>퇴직 예정자 노트북·출입카드 회수 확인</span></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
-    const searchStatus = { textContent: '' };
-    const companyName = document.getElementById('companyName');
-    const searchBtn = document.getElementById('searchBtn');
-    const aiSearchBtn = document.getElementById('aiSearchBtn');
-    const resetBtn = document.getElementById('resetBtn');
+    (() => {
+      'use strict';
 
-    function setupCombo(id){
-      const combo = document.getElementById(id);
-      const button = combo.querySelector('.combo-button');
-      const label = combo.querySelector('.combo-label');
-      const clear = combo.querySelector('.combo-clear');
-      const options = combo.querySelectorAll('.combo-option');
-      const input = combo.querySelector('.combo-input');
-
-      function refreshClearState(){
-        const hasValue = Boolean((combo.dataset.value || '').trim());
-        clear.hidden = !hasValue;
-        combo.classList.toggle('combo-empty', !hasValue);
-        if(!hasValue){
-          label.textContent = '선택 안함';
-        }
-      }
-
-      clear.addEventListener('click', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        combo.dataset.value = '';
-        label.textContent = '선택 안함';
-        input.value = '';
-        combo.classList.remove('open');
-        refreshClearState();
-      });
-
-      button.addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.querySelectorAll('.combo.open').forEach(other => {
-          if(other !== combo) other.classList.remove('open');
-        });
-        combo.classList.toggle('open');
-        if(combo.classList.contains('open')){
-          setTimeout(() => input.focus(), 0);
-        }
-      });
-
-      options.forEach(option => {
-        option.addEventListener('click', () => {
-          const value = option.dataset.value;
-          combo.dataset.value = value;
-          label.textContent = value;
-          input.value = '';
-          combo.classList.remove('open');
-          refreshClearState();
-        });
-      });
-
-      input.addEventListener('keydown', (e) => {
-        if(e.key === 'Enter'){
-          const value = input.value.trim();
-          if(value){
-            combo.dataset.value = value;
-            label.textContent = value;
-            combo.classList.remove('open');
-            refreshClearState();
+      // 좌측 메뉴: 기본 닫힘, 하나만 펼쳐지는 아코디언
+      const groups = Array.from(document.querySelectorAll('.nav-group'));
+      groups.forEach((group) => {
+        const toggle = group.querySelector('.nav-toggle');
+        if (!toggle) return;
+        toggle.addEventListener('click', () => {
+          const willOpen = !group.classList.contains('open');
+          groups.forEach((other) => {
+            other.classList.remove('open');
+            const otherToggle = other.querySelector('.nav-toggle');
+            if (otherToggle) otherToggle.setAttribute('aria-expanded', 'false');
+          });
+          if (willOpen) {
+            group.classList.add('open');
+            toggle.setAttribute('aria-expanded', 'true');
           }
-          e.preventDefault();
+        });
+      });
+
+      // AI HR 안내센터: API 없이 버튼형 규칙 안내
+      const assistantMessage = document.getElementById('assistantMessage');
+      document.querySelectorAll('.ai-action').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (assistantMessage) assistantMessage.textContent = btn.dataset.message || '';
+        });
+      });
+
+      // 상단 날짜
+      const days = ['일','월','화','수','목','금','토'];
+      const dateEl = document.getElementById('todayDate');
+      function updateDate() {
+        const d = new Date();
+        dateEl.textContent = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
+      }
+      updateDate();
+
+      // Open-Meteo 날씨: 패널 클릭 시 브라우저 위치 권한을 사용해 갱신
+      const panel = document.getElementById('weatherPanel');
+      const liveEl = document.getElementById('weatherLive');
+      const locEl = document.getElementById('weatherLocation');
+      const iconEl = document.getElementById('weatherIcon');
+      const tempEl = document.getElementById('currentTemp');
+      const highLowEl = document.getElementById('highLowTemp');
+      const rainHumEl = document.getElementById('rainHumidity');
+
+      function iconFor(code) {
+        if (code === 0) return '☀️';
+        if ([1,2].includes(code)) return '🌤️';
+        if (code === 3) return '☁️';
+        if ([45,48].includes(code)) return '🌫️';
+        if ([51,53,55,56,57].includes(code)) return '🌦️';
+        if ([61,63,65,66,67,80,81,82].includes(code)) return '🌧️';
+        if ([71,73,75,77,85,86].includes(code)) return '🌨️';
+        if ([95,96,99].includes(code)) return '⛈️';
+        return '🌤️';
+      }
+
+      async function fetchWeather(lat, lon, label) {
+        panel.classList.add('loading');
+        liveEl.textContent = '조회중';
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`;
+          const r = await fetch(url, { cache: 'no-store' });
+          if (!r.ok) throw new Error('weather');
+          const data = await r.json();
+          const c = data.current || {};
+          const d = data.daily || {};
+          tempEl.textContent = Number.isFinite(c.temperature_2m) ? `${Math.round(c.temperature_2m * 10) / 10}℃` : '--℃';
+          const hi = Array.isArray(d.temperature_2m_max) ? d.temperature_2m_max[0] : null;
+          const lo = Array.isArray(d.temperature_2m_min) ? d.temperature_2m_min[0] : null;
+          highLowEl.textContent = `${hi ?? '--'}℃ / ${lo ?? '--'}℃`;
+          const rain = Array.isArray(d.precipitation_probability_max) ? d.precipitation_probability_max[0] : null;
+          rainHumEl.textContent = `${rain ?? '--'}% · ${c.relative_humidity_2m ?? '--'}%`;
+          iconEl.textContent = iconFor(c.weather_code);
+          locEl.textContent = label || '현재 위치';
+          liveEl.textContent = 'LIVE';
+        } catch (e) {
+          liveEl.textContent = '오류';
+          locEl.textContent = '날씨 조회 실패';
+        } finally {
+          panel.classList.remove('loading');
         }
-      });
+      }
 
-      input.addEventListener('blur', () => {
-        const value = input.value.trim();
-        if(value){
-          combo.dataset.value = value;
-          label.textContent = value;
-          refreshClearState();
+      function refreshWeather() {
+        if (!navigator.geolocation) {
+          // 위치 기능이 없으면 창원 기준으로 표시
+          fetchWeather(35.2279, 128.6811, '창원');
+          return;
         }
+        panel.classList.add('loading');
+        liveEl.textContent = '위치확인';
+        navigator.geolocation.getCurrentPosition(
+          (pos) => fetchWeather(pos.coords.latitude, pos.coords.longitude, '현재 위치'),
+          () => fetchWeather(35.2279, 128.6811, '창원'),
+          { enableHighAccuracy: false, timeout: 7000, maximumAge: 600000 }
+        );
+      }
+
+      panel.addEventListener('click', refreshWeather);
+      panel.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); refreshWeather(); }
       });
-
-      refreshClearState();
-      return combo;
-    }
-
-    const industryCombo = setupCombo('industryCombo');
-    const regionCombo = setupCombo('regionCombo');
-    const keywordCombo = setupCombo('keywordCombo');
-
-    document.addEventListener('click', () => {
-      document.querySelectorAll('.combo.open').forEach(combo => {
-        combo.classList.remove('open');
-      });
-    });
-
-    document.querySelectorAll('.combo-menu').forEach(menu => {
-      menu.addEventListener('click', e => e.stopPropagation());
-    });
-
-    function pad2(n){
-      return String(n).padStart(2,'0');
-    }
-
-    function formatDate(date){
-      return date.getFullYear() + '-' +
-             pad2(date.getMonth() + 1) + '-' +
-             pad2(date.getDate());
-    }
-
-    function getTodayLocal(){
-      const now = new Date();
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    }
-
-    function getSelectedPeriod(){
-      return document.querySelector('input[name="period"]:checked')?.value || '2w';
-    }
-
-    function getSelectedCareerType(){
-      return document.querySelector('input[name="careerType"]:checked')?.value || '신입';
-    }
-
-    function getPeriodInfo(){
-      const today = getTodayLocal();
-      const start = new Date(today);
-      const period = getSelectedPeriod();
-      let label = '';
-      let days = 1;
-
-      // 화면/AI에 표시하는 기간은 '오늘 포함' 기준이다.
-      // 2주: 오늘 + 이전 13일 = 총 14일
-      // 1주: 오늘 + 이전 6일  = 총 7일
-      // 당일: 오늘 1일
-      if(period === '2w'){
-        start.setDate(start.getDate() - 13);
-        label = '2주 이내';
-        days = 14;
-      }else if(period === '1w'){
-        start.setDate(start.getDate() - 6);
-        label = '1주일 이내';
-        days = 7;
-      }else{
-        label = '당일';
-        days = 1;
-      }
-
-      // Google 검색 연산자의 경계값은 표시기간과 분리한다.
-      // 원하는 시작일을 포함시키기 위해 시작일의 전날을 after 경계로 둔다.
-      const googleAfter = new Date(start);
-      googleAfter.setDate(googleAfter.getDate() - 1);
-
-      // 오늘을 포함시키기 위해 내일을 before 경계로 둔다.
-      const googleBefore = new Date(today);
-      googleBefore.setDate(googleBefore.getDate() + 1);
-
-      return {
-        startDate: formatDate(start),
-        todayDate: formatDate(today),
-        googleAfterDate: formatDate(googleAfter),
-        googleBeforeDate: formatDate(googleBefore),
-        days,
-        label
-      };
-    }
-
-    function commitComboInput(combo){
-      const input = combo.querySelector('.combo-input');
-      const label = combo.querySelector('.combo-label');
-      const value = input.value.trim();
-      if(value){
-        combo.dataset.value = value;
-        label.textContent = value;
-      }
-    }
-
-    function cleanGoogleTerm(value){
-      return String(value || '').replace(/"/g, '').trim();
-    }
-
-    function exactGoogleTerm(value){
-      const cleaned = cleanGoogleTerm(value);
-      return cleaned ? '"' + cleaned + '"' : '';
-    }
-
-    function buildGoogleKeywordAlternative(value){
-      const cleaned = cleanGoogleTerm(value);
-      if(!cleaned) return '';
-
-      // 띄어쓰기 유무 때문에 같은 직무명이 누락되는 것을 줄인다.
-      // 예: "자동화 설비" → ("자동화 설비" OR "자동화설비")
-      const compact = cleaned.replace(/\s+/g, '');
-      const exact = exactGoogleTerm(cleaned);
-
-      if(compact && compact !== cleaned){
-        return '(' + exact + ' OR ' + exactGoogleTerm(compact) + ')';
-      }
-
-      return exact;
-    }
-
-    function buildGoogleKeywordGroup(keywordText){
-      const cleaned = cleanGoogleTerm(keywordText);
-      if(!cleaned) return '';
-
-      // 쉼표로 구분된 키워드는 대체 조건(OR)으로 처리한다.
-      // 예: "전기, PLC" → ("전기" OR "PLC")
-      const parts = cleaned
-        .split(',')
-        .map(part => part.trim())
-        .filter(Boolean);
-
-      if(parts.length > 1){
-        return '(' + parts.map(buildGoogleKeywordAlternative).join(' OR ') + ')';
-      }
-
-      return buildGoogleKeywordAlternative(cleaned);
-    }
-
-    function buildGoogleRequiredTokens(value){
-      const cleaned = cleanGoogleTerm(value);
-      if(!cleaned) return '';
-
-      // 지역을 구체적으로 입력했을 때 주소 표기 차이로 누락되지 않게
-      // 공백/쉼표/슬래시 단위의 각 토큰을 모두 포함(AND)시킨다.
-      // 예: "창원 성산구" → "창원" "성산구"
-      const tokens = [...new Set(
-        cleaned
-          .split(/[\s,\/·]+/)
-          .map(token => token.trim())
-          .filter(Boolean)
-      )];
-
-      return tokens.map(exactGoogleTerm).join(' ');
-    }
-
-    function buildQuery(){
-      commitComboInput(industryCombo);
-      commitComboInput(regionCombo);
-      commitComboInput(keywordCombo);
-
-      const companyText = companyName.value.trim();
-      const careerType = getSelectedCareerType();
-      const industryText = industryCombo.dataset.value || '';
-      const regionText = regionCombo.dataset.value || '';
-      const keywordText = keywordCombo.dataset.value || '';
-      const periodInfo = getPeriodInfo();
-
-      const terms = [];
-
-      // 1. 업체명: 입력한 경우 정확한 회사명으로 검색한다.
-      if(companyText){
-        terms.push(exactGoogleTerm(companyText));
-      }
-
-      // 2. 지역: 구체적인 지역 입력값은 각 토큰을 모두 포함하도록 검색한다.
-      //    "창원 성산구" 입력 시 "창원시 성산구" 같은 표기 차이도 잡을 수 있다.
-      if(regionText){
-        terms.push(buildGoogleRequiredTokens(regionText));
-      }
-
-      // 3. 경력구분: 사용자가 선택한 "신입" 또는 "경력"만 정확히 반영한다.
-      if(careerType){
-        terms.push(exactGoogleTerm(careerType));
-      }
-
-      // 4. 업종: 업체명 입력 시 자동으로 비워지며, 이후 사용자가 필요하면 다시 선택할 수 있다.
-      if(industryText){
-        terms.push(exactGoogleTerm(industryText));
-      }
-
-      // 5. 직무·자격:
-      //    "전기, PLC"처럼 쉼표로 구분된 값은 AND가 아니라 OR로 검색한다.
-      const keywordGroup = buildGoogleKeywordGroup(keywordText);
-      if(keywordGroup){
-        terms.push(keywordGroup);
-      }
-
-      // 6. 구인공고 성격을 나타내는 검색어는 OR로 묶는다.
-      terms.push('(채용 OR 모집 OR 구인)');
-
-      // 7. 실제 첨부 검색결과에서 확인된 SNS성 결과를 도메인 단위로 제외한다.
-      //    일반 단어(-교육/-뉴스 등)를 제외하지 않아 정상 채용공고의 과도한 누락을 줄인다.
-      terms.push('-site:threads.net');
-      terms.push('-site:instagram.com');
-      terms.push('-site:facebook.com');
-
-      // 8. 검색기간은 Google 문서 업데이트 날짜 필터이다.
-      //    화면의 시작일을 포함하도록 전날을 after 경계값으로 사용한다.
-      terms.push('after:' + periodInfo.googleAfterDate);
-      terms.push('before:' + periodInfo.googleBeforeDate);
-
-      return {
-        query: terms.join(' '),
-        periodInfo,
-        companyText,
-        careerType,
-        industryText,
-        regionText,
-        keywordText
-      };
-    }
-
-    function executeSearch(){
-      const result = buildQuery();
-
-      const googleUrl =
-        'https://www.google.com/search?q=' +
-        encodeURIComponent(result.query);
-
-      searchStatus.textContent =
-        'Google 검색 · ' +
-        result.periodInfo.label + ' · ' +
-        (result.careerType ? result.careerType + ' · ' : '') +
-        (result.companyText ? result.companyText + ' · ' : '') +
-        (result.regionText ? result.regionText + ' · ' : '') +
-        (result.industryText ? result.industryText + ' · ' : '') +
-        result.keywordText;
-
-      // 모바일 인앱 브라우저에서도 안정적으로 동작하도록
-      // 새 창(_blank)이 아니라 현재 창에서 Google 검색으로 이동한다.
-      window.location.href = googleUrl;
-    }
-
-    function buildAIQuestion(){
-      commitComboInput(industryCombo);
-      commitComboInput(regionCombo);
-      commitComboInput(keywordCombo);
-
-      const companyText = companyName.value.trim();
-      const careerType = getSelectedCareerType();
-      const industryText = industryCombo.dataset.value || '';
-      const regionText = regionCombo.dataset.value || '';
-      const keywordText = keywordCombo.dataset.value || '';
-      const periodInfo = getPeriodInfo();
-
-      const conditionParts = [];
-
-      if(careerType) conditionParts.push('경력구분은 ' + careerType);
-      if(regionText) conditionParts.push('지역은 ' + regionText);
-      if(industryText) conditionParts.push('업종은 ' + industryText);
-      if(keywordText) conditionParts.push('직무·자격은 ' + keywordText);
-
-      const companyCondition = companyText
-        ? '업체명은 "' + companyText.replace(/"/g, '') +
-          '"이며, 이 업체의 실제 채용공고를 최우선으로 확인해줘. '
-        : '';
-
-      const conditionSentence = conditionParts.length
-        ? '검색조건은 ' + conditionParts.join(', ') + '이다. '
-        : '';
-
-      const question =
-        '오늘 기준 ' + periodInfo.label +
-        ' (' + periodInfo.startDate + ' ~ ' + periodInfo.todayDate + ')' +
-        ' 범위에서 구인공고를 철저하게 조사해줘. ' +
-        companyCondition +
-        conditionSentence +
-
-        '한 번의 검색 결과만 보고 끝내지 말고, 동일 조건에서 ' +
-        '"채용", "모집", "구인" 표현을 각각 확인하여 공개 웹의 서로 다른 출처를 반복 확인해줘. ' +
-
-        '지역명은 시/군/구 표기와 띄어쓰기 차이(예: 창원/창원시, 성산구)를 함께 확인하고, ' +
-        '업체명과 업종은 서로 독립된 검색조건으로 적용해줘. ' +
-
-        '검색 결과에 나온 공고는 가능하면 원문 채용공고까지 확인하고, ' +
-        '게시일, 마감일, 현재 지원 가능 여부를 원문 기준으로 다시 검증해줘. ' +
-
-        '같은 회사의 같은 공고가 여러 출처에 중복 노출되면 하나로 정리하고, ' +
-        '서로 다른 모집직종은 별도 공고로 유지해줘. ' +
-
-        '조건과 직접 관련 없는 교육, 학원, 뉴스, 블로그, 단순 회사소개는 제외하고, ' +
-        '이미 마감된 공고도 제외해줘. ' +
-
-        '결과는 표나 테이블 형식으로 만들지 말고, 공고별로 번호를 붙여 항목을 위에서 아래로 순차적으로 나열해줘. ' +
-        '각 공고 안의 조사 항목 앞에는 반드시 원숫자를 붙여 항목 간 구분이 명확하게 보이도록 해줘. ' +
-        '표시 순서는 ① 회사명, ② 업종, ③ 모집직종, ④ 근무지역, ⑤ 경력, ⑥ 학력, ⑦ 급여, ⑧ 게시일, ⑨ 마감일, ⑩ 출처, ⑪ 원문 URL 순서로 해줘. ' +
-        '예시는 공고번호 다음 줄부터 ① 회사명: ○○ / 다음 줄 ② 업종: ○○ / 다음 줄 ③ 모집직종: ○○처럼 각 항목을 한 줄씩 바꾸어 표시해줘. ' +
-
-        '업종은 실제 확인된 사업내용 또는 업종 정보를 기준으로 표시하고, 확인되지 않으면 추정하지 말고 "확인 필요"로 표시해줘. ' +
-
-        '확인되지 않은 항목은 임의로 추정하지 말고 "확인 필요"로 표시하고, ' +
-        '원문을 확인하지 못한 공고는 "원문 확인 필요"라고 구분해줘.';
-
-      return {
-        question,
-        periodInfo,
-        companyText,
-        careerType,
-        industryText,
-        regionText,
-        keywordText
-      };
-    }
-
-    function executeAISearch(){
-      const result = buildAIQuestion();
-      const aiUrl =
-        'https://www.google.com/search?udm=50&hl=ko&q=' +
-        encodeURIComponent(result.question);
-
-      searchStatus.textContent =
-        'Google AI 조사 · ' +
-        result.periodInfo.label + ' · ' +
-        (result.careerType ? result.careerType + ' · ' : '') +
-        (result.companyText ? result.companyText + ' · ' : '') +
-        result.regionText + ' · ' +
-        result.industryText + ' · ' +
-        result.keywordText;
-
-      window.open(aiUrl, '_blank', 'noopener,noreferrer');
-    }
-
-    function setComboDefault(combo, value){
-      combo.dataset.value = value;
-      combo.querySelector('.combo-label').textContent = value || '선택 안함';
-      combo.querySelector('.combo-input').value = '';
-      combo.classList.remove('open');
-      combo.classList.toggle('combo-empty', !value);
-
-      const clear = combo.querySelector('.combo-clear');
-      if(clear) clear.hidden = !value;
-    }
-
-    function resetForm(){
-      companyName.value = '';
-      setComboDefault(industryCombo, '제조업');
-      setComboDefault(regionCombo, '경남');
-      setComboDefault(keywordCombo, '반도체, PLC');
-
-      const defaultPeriod =
-        document.querySelector('input[name="period"][value="2w"]');
-      if(defaultPeriod) defaultPeriod.checked = true;
-
-      const defaultCareer =
-        document.querySelector('input[name="careerType"][value="신입"]');
-      if(defaultCareer) defaultCareer.checked = true;
-
-      searchStatus.textContent = '검색조건을 확인하고 검색하세요.';
-    }
-
-    // 업체명을 입력하면 업종과 지역을 자동으로 빈칸 처리한다.
-    // 업체명 입력 후 필요하면 사용자가 업종/지역을 다시 선택할 수 있다.
-    companyName.addEventListener('input', () => {
-      if(companyName.value.trim()){
-        setComboDefault(industryCombo, '');
-        setComboDefault(regionCombo, '');
-      }
-    });
-
-    companyName.addEventListener('keydown', event => {
-      if(event.key === 'Enter'){
-        executeSearch();
-      }
-    });
-
-    searchBtn.addEventListener('click', executeSearch);
-    aiSearchBtn.addEventListener('click', executeAISearch);
-    resetBtn.addEventListener('click', resetForm);
+    })();
   </script>
+
 </body>
 </html>
